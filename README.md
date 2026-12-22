@@ -42,3 +42,19 @@ A focused mobile proof demonstrating the student-facing features required by the
 ```bash
 npm install
 npx expo start
+
+## Android APK (Preview Build)
+
+Install the latest preview APK on Android:
+
+- Build page: https://expo.dev/accounts/nurabsystems/projects/dszak-mobile/builds/d767ab95-fb80-4fb1-9709-7e8d69188726
+
+Or scan the QR code from the EAS build terminal / dashboard.
+
+## What This Proves
+
+- Shared `/api/v1` integration for web and mobile
+- Server-side Nerdamer math equivalence
+- Idempotent submission (`Idempotency-Key`) — no duplicate XP on retry
+- SignUp/Login, progress sync, push notification registration
+- Mobile-safe scrolling and keyboard handling
