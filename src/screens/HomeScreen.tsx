@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
 import {
-  View, Text, Button, StyleSheet,
-  ScrollView, Platform,
+  View,
+  Text,
+  Button,
+  StyleSheet,
+  ScrollView,
+  Platform,
 } from 'react-native';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 
 export default function HomeScreen({ navigation }: any) {
@@ -10,23 +15,44 @@ export default function HomeScreen({ navigation }: any) {
   const [pushStatus, setPushStatus] = useState<string>('');
 
   async function enableNotifications() {
+    if (Platform.OS === 'web') {
+      setPushStatus('Push notifications are available on the mobile app (development build).');
+      return;
+    }
+
+    // Expo Go: StoreClient environment
+    const isExpoGo =
+      Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+    if (isExpoGo && Platform.OS === 'android') {
+      setPushStatus(
+        'Remote push requires a development build (EAS). Expo Go on Android SDK 53+ does not support remote notifications.'
+      );
+      return;
+    }
+
     try {
       const { status } = await Notifications.requestPermissionsAsync();
       if (status !== 'granted') {
         setPushStatus('Permission denied');
         return;
       }
+
       const token = await Notifications.getExpoPushTokenAsync();
       setPushToken(token.data);
       setPushStatus('Notifications enabled');
       console.log('Expo push token:', token.data);
     } catch (e: any) {
+      console.error('Notification error:', e);
       setPushStatus('Failed: ' + (e?.message || 'unknown'));
     }
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
+    >
       <Text style={styles.title}>DSZak Mobile Demo</Text>
       <Text style={styles.subtitle}>Shared API • Math • Sync</Text>
 
@@ -43,7 +69,9 @@ export default function HomeScreen({ navigation }: any) {
       </View>
 
       {!!pushStatus && <Text style={styles.small}>{pushStatus}</Text>}
-      {pushToken && <Text style={styles.small}>Push token: {pushToken.slice(0, 24)}...</Text>}
+      {pushToken && (
+        <Text style={styles.small}>Push token: {pushToken.slice(0, 24)}...</Text>
+      )}
     </ScrollView>
   );
 }
