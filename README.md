@@ -1,60 +1,80 @@
-# dszak-mobile
-# DSZak Mobile Demo (React Native + Expo)
+# DSZak Mobile Demo — React Native (Expo)
 
-A focused mobile proof demonstrating the student-facing features required by the DSZak PRDs, consuming the same shared `/api/v1` backend as the web prototype.
+A student-facing mobile proof for the DSZak Maths Quiz platform, built with **React Native + Expo (TypeScript)** and integrated with the same shared **Node.js + MongoDB** backend used by the web prototype.
 
-## Features Demonstrated
+This app demonstrates how the DSZak mobile requirements (MOB-01 to MOB-06) can be delivered against one authoritative API — with secure auth, math rendering, server-side grading, idempotent submissions, progress sync, and push notification readiness.
 
-- **Shared `/api/v1` API integration** — one authoritative Node.js/MongoDB backend for web and mobile
-- **KaTeX math rendering** — via WebView on native, iframe fallback on web
-- **Typed answer submission** with **server-side Nerdamer equivalence**
-- **Idempotent submissions** (`Idempotency-Key` header) — retries never duplicate XP or attempts
-- **Progress sync** — reads `/api/v1/progress/:userId`
-- **Push notification registration** — Expo push token (device) / VAPID (web)
-- **Responsive scrolling** — `ScrollView` + `KeyboardAvoidingView` for small screens
-- **Demo login** — stores token in `expo-secure-store`
+---
 
-## Tech Stack
+## ✨ Features
+
+- **SignUp / Login flow** with secure token storage (`expo-secure-store` on native, `localStorage` fallback on web)
+- **Shared `/api/v1` integration** — same backend used by web
+- **KaTeX math rendering** via WebView (native) and iframe fallback (web)
+- **Typed-answer submission** with **server-side Nerdamer equivalence**
+- **Idempotent submissions** using `Idempotency-Key` — retries never duplicate XP or attempts
+- **Progress sync** from `/api/v1/progress/:userId`
+- **Push notification registration** (development/EAS builds; graceful message in Expo Go SDK 53+ and web)
+- **Responsive layout** with `ScrollView` + `KeyboardAvoidingView`
+- **Navigation** via React Navigation native stack
+- **Installable Android APK** built with EAS
+
+---
+
+## 🧱 Tech Stack
 
 - React Native (Expo SDK 58)
 - TypeScript
-- React Navigation
+- React Navigation (`@react-navigation/native`, native stack)
 - Axios
-- expo-secure-store
-- expo-notifications
-- react-native-webview
+- `expo-secure-store`
+- `expo-notifications`
+- `expo-constants`
+- `react-native-webview`
+- EAS Build (Expo Application Services)
 
-## API Endpoints Used
+---
 
-- `POST /api/v1/auth/login` — demo token
-- `GET /api/v1/questions/:id` — question metadata
-- `POST /api/v1/attempts` — idempotent submission (requires `Idempotency-Key` header)
-- `GET /api/v1/progress/:userId` — shared progress
+## 🔌 Shared API Endpoints Used
 
-## Live Backend
+Base URL: `https://dszaak-demo.onrender.com`
 
-`https://dszaak-demo.onrender.com`
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/v1/auth/signup` | Demo account creation + token |
+| `POST` | `/api/v1/auth/login` | Demo login + token |
+| `GET` | `/api/v1/questions/:id` | Versioned question metadata |
+| `POST` | `/api/v1/attempts` | Idempotent submission (`Idempotency-Key` header required) |
+| `GET` | `/api/v1/progress/:userId` | Shared progress (XP, attempts) |
 
-*(Free tier may take 30–50s to wake on first request.)*
+> The Render free tier may sleep after inactivity. First request can take 30–50 seconds to wake the backend.
 
-## Local Development
+---
 
+## 📱 Android Preview APK
+
+Install the latest preview APK on an Android device:
+
+- **EAS Build page:**  
+  https://expo.dev/accounts/nurabsystems/projects/dszak-mobile/builds/d767ab95-fb80-4fb1-9709-7e8d69188726
+
+**Installation note:** Android Play Protect may show *"App blocked to protect your device"* for sideloaded APKs. This is normal. Tap **Install anyway** or temporarily allow installation from unknown sources.
+
+---
+
+## ✅ Verified on Android Device
+
+- SignUp / Login flow
+- Quiz submission with `(x+1)^2` → `Correct! Mathematically equivalent.`
+- XP and Attempts updated from shared backend
+- Idempotent submission behavior (same key → no duplicate XP)
+- Progress screen sync
+- Notification permission flow (EAS build)
+
+---
+
+## 🛠 Local Development
+
+### 1. Install dependencies
 ```bash
 npm install
-npx expo start
-
-## Android APK (Preview Build)
-
-Install the latest preview APK on Android:
-
-- Build page: https://expo.dev/accounts/nurabsystems/projects/dszak-mobile/builds/d767ab95-fb80-4fb1-9709-7e8d69188726
-
-Or scan the QR code from the EAS build terminal / dashboard.
-
-## What This Proves
-
-- Shared `/api/v1` integration for web and mobile
-- Server-side Nerdamer math equivalence
-- Idempotent submission (`Idempotency-Key`) — no duplicate XP on retry
-- SignUp/Login, progress sync, push notification registration
-- Mobile-safe scrolling and keyboard handling
