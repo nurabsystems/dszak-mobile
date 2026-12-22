@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, Button, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform,
+  Text,
+  TextInput,
+  Button,
+  StyleSheet,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { api, setToken } from '../api/client';
 
@@ -14,9 +19,13 @@ export default function LoginScreen({ navigation }: any) {
     setStatus('pending');
     setError(null);
     try {
-      const res = await api.post('/api/v1/auth/login', { email }, { timeout: 60000 });
+      const res = await api.post(
+        '/api/v1/auth/login',
+        { email },
+        { timeout: 60000 }
+      );
       await setToken(res.data.token);
-      navigation.navigate('Home');
+      navigation.replace('Home');
     } catch (e: any) {
       setStatus('failed');
       setError(e?.response?.data?.error || e?.message || 'Login failed');
@@ -32,7 +41,8 @@ export default function LoginScreen({ navigation }: any) {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.title}>DSZak Login (Demo)</Text>
+        <Text style={styles.title}>Welcome Back</Text>
+
         <TextInput
           style={styles.input}
           placeholder="Email"
@@ -42,12 +52,21 @@ export default function LoginScreen({ navigation }: any) {
           autoCorrect={false}
           keyboardType="email-address"
         />
+
         <Button
           title={status === 'pending' ? 'Signing in...' : 'Sign In'}
           onPress={login}
           disabled={status === 'pending' || !email.trim()}
         />
+
         {status === 'failed' && <Text style={styles.error}>{error}</Text>}
+
+        <Text
+          style={styles.link}
+          onPress={() => navigation.navigate('SignUp')}
+        >
+          New here? Create an account
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -55,13 +74,33 @@ export default function LoginScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    flexGrow: 1, justifyContent: 'center', alignItems: 'center',
-    padding: 24, paddingBottom: 80,
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    paddingBottom: 80,
   },
-  title: { fontSize: 20, fontWeight: '700', marginBottom: 16 },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    marginBottom: 18,
+  },
   input: {
-    width: '100%', maxWidth: 320, borderWidth: 1, borderColor: '#ccc',
-    padding: 12, borderRadius: 8, marginBottom: 12,
+    width: '100%',
+    maxWidth: 320,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+    backgroundColor: '#fff',
   },
-  error: { color: '#a00', marginTop: 12 },
+  error: {
+    color: '#a00',
+    marginTop: 12,
+  },
+  link: {
+    color: '#007bff',
+    marginTop: 16,
+  },
 });

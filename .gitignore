@@ -4,3 +4,5 @@ node_modules/
 *.log
 dist/
 web-build/
+.env.*
+!.env.example
